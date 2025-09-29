@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RLC谐振频率计算器 - 支持多种单位</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2575fc;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .description {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #555;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        input, select {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input {
+            flex: 2;
+        }
+        
+        select {
+            flex: 1;
+        }
+        
+        input:focus, select:focus {
+            border-color: #2575fc;
+            outline: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .calculate-btn {
+            background-color: #2575fc;
+            color: white;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #1a68e8;
+            transform: translateY(-2px);
+        }
+        
+        .reset-btn {
+            background-color: #f0f0f0;
+            color: #555;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #2575fc;
+            display: none;
+        }
+        
+        .result h3 {
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2575fc;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .formula {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .formula h4 {
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+        
+        .formula-content {
+            font-family: 'Courier New', monospace;
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .example {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .input-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RLC串联谐振频率计算器</h1>
+        
+        <p class="description">
+            输入电容和电感值，支持多种单位，自动计算谐振频率
+        </p>
+        
+        <div class="form-group">
+            <label for="capacitance">电容值</label>
+            <div class="input-container">
+                <input type="number" id="capacitance" step="0.1" min="0.1" placeholder="例如：1000">
+                <select id="capacitanceUnit">
+                    <option value="pF">pF</option>
+                    <option value="nF">nF</option>
+                    <option value="μF">μF</option>
+                    <option value="mF">mF</option>
+                    <option value="F">F</option>
+                </select>
+            </div>
+            <p class="example">示例：1nF = 1000pF，1μF = 1000nF</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="inductance">电感值</label>
+            <div class="input-container">
+                <input type="number" id="inductance" step="0.1" min="0.1" placeholder="例如：1.5">
+                <select id="inductanceUnit">
+                    <option value="nH">nH</option>
+                    <option value="μH">μH</option>
+                    <option value="mH">mH</option>
+                    <option value="H">H</option>
+                </select>
+            </div>
+            <p class="example">示例：1mH = 1000μH，1H = 1000mH</p>
+        </div>
+        
+        <div class="button-group">
+            <button class="calculate-btn" onclick="calculateFrequency()">计算谐振频率</button>
+            <button class="reset-btn" onclick="resetForm()">重置</button>
+        </div>
+        
+        <div class="result" id="result">
+            <h3>计算结果</h3>
+            <div class="result-value" id="resultValue">-- kHz</div>
+            <p>这是RLC串联电路的谐振频率，在此频率下电路呈现纯电阻性。</p>
+        </div>
+        
+        <div class="formula">
+            <h4>计算公式</h4>
+            <div class="formula-content">
+                f = 1 / (2 × π × √(L × C))
+            </div>
+            <p style="margin-top: 10px;">
+                其中：<br>
+                f - 谐振频率 (Hz)<br>
+                L - 电感值 (H)<br>
+                C - 电容值 (F)<br>
+                π ≈ 3.14159
+            </p>
+        </div>
+    </div>
+    
+    <footer>
+        <p>RLC串联谐振频率计算器 &copy; 2023</p>
+    </footer>
+
+    <script>
+        // 单位转换系数
+        const capacitanceUnits = {
+            'pF': 1e-12,
+            'nF': 1e-9,
+            'μF': 1e-6,
+            'mF': 1e-3,
+            'F': 1
+        };
+        
+        const inductanceUnits = {
+            'nH': 1e-9,
+            'μH': 1e-6,
+            'mH': 1e-3,
+            'H': 1
+        };
+        
+        function calculateFrequency() {
+            // 获取输入值
+            const capacitanceInput = document.getElementById('capacitance');
+            const inductanceInput = document.getElementById('inductance');
+            const capacitanceUnit = document.getElementById('capacitanceUnit').value;
+            const inductanceUnit = document.getElementById('inductanceUnit').value;
+            const resultDiv = document.getElementById('result');
+            const resultValue = document.getElementById('resultValue');
+            
+            const capacitance = parseFloat(capacitanceInput.value);
+            const inductance = parseFloat(inductanceInput.value);
+            
+            // 验证输入
+            if (isNaN(capacitance) || isNaN(inductance) || capacitance <= 0 || inductance <= 0) {
+                alert('请输入有效的电容和电感值（必须为正数）！');
+                return;
+            }
+            
+            // 单位换算
+            const C_farad = capacitance * capacitanceUnits[capacitanceUnit];
+            const L_henry = inductance * inductanceUnits[inductanceUnit];
+            
+            // 计算谐振频率 (Hz)
+            // 公式：f = 1 / (2 * π * √(L * C))
+            const resonantFreqHz = 1 / (2 * Math.PI * Math.sqrt(L_henry * C_farad));
+            
+            // 转换为kHz
+            const resonantFreqKHz = resonantFreqHz / 1000;
+            
+            // 显示结果
+            resultValue.textContent = resonantFreqKHz.toFixed(2) + ' kHz';
+            resultDiv.style.display = 'block';
+            
+            // 添加动画效果
+            resultDiv.style.animation = 'none';
+            setTimeout(() => {
+                resultDiv.style.animation = 'fadeIn 0.5s ease-out';
+            }, 10);
+        }
+        
+        function resetForm() {
+            document.getElementById('capacitance').value = '';
+            document.getElementById('inductance').value = '';
+            document.getElementById('result').style.display = 'none';
+        }
+        
+        // 添加简单的动画效果
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 允许通过按Enter键进行计算
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculateFrequency();
+            }
+        });
+        
+        // 设置默认值，方便测试
+        document.getElementById('capacitance').value = '1000';
+        document.getElementById('inductance').value = '1.5';
+        document.getElementById('inductanceUnit').value = 'mH';
+    </script>
+</body>
+</html>
